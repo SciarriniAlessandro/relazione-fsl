@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relazione FSL – Sviluppo Software presso Meditrial Srl</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --pk: #fbbf24;
+    --fk: #60a5fa;
+    --col: #d1d5db;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    font-size: 16px;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,15,20,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--accent); letter-spacing: 0.05em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.05em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(79,142,247,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 20%, rgba(124,58,237,0.06) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+  }
+  .hero-content { position: relative; max-width: 780px; }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    border: 1px solid rgba(79,142,247,0.3);
+    padding: 0.35rem 1rem;
+    border-radius: 2px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 520px;
+    margin: 0 auto 3rem;
+  }
+  .hero-meta {
+    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--text-muted);
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); }
+
+  /* SECTIONS */
+  section { padding: 6rem 2rem; max-width: 960px; margin: 0 auto; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 2.5rem 0 1rem;
+  }
+  p { color: var(--text-dim); margin-bottom: 1.25rem; }
+  strong { color: var(--text); font-weight: 600; }
+  em { color: var(--accent); font-style: normal; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* CARDS GRID */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin: 2.5rem 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.blue::before { background: var(--accent); }
+  .card.purple::before { background: var(--accent2); }
+  .card.green::before { background: var(--accent3); }
+  .card.amber::before { background: var(--accent4); }
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .card h4 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 0.75rem; }
+  .card p { font-size: 0.875rem; color: var(--text-muted); margin: 0; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+    margin: 0.2rem;
+  }
+  .badge.blue { background: rgba(79,142,247,0.1); color: var(--accent); border: 1px solid rgba(79,142,247,0.25); }
+  .badge.green { background: rgba(16,185,129,0.1); color: var(--accent3); border: 1px solid rgba(16,185,129,0.25); }
+  .badge.amber { background: rgba(245,158,11,0.1); color: var(--accent4); border: 1px solid rgba(245,158,11,0.25); }
+  .badge.purple { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.25); }
+
+  /* WORKFLOW */
+  .workflow { display: flex; flex-direction: column; gap: 0; margin: 2.5rem 0; }
+  .wf-step { display: flex; gap: 2rem; align-items: flex-start; }
+  .wf-left { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 48px; }
+  .wf-num {
+    width: 48px; height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .wf-line { width: 1px; flex: 1; background: var(--border); min-height: 32px; margin: 4px 0; }
+  .wf-body { padding: 0.5rem 0 2.5rem; }
+  .wf-body h4 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .wf-body p { font-size: 0.875rem; color: var(--text-muted); margin: 0; }
+
+  /* TECH STACK */
+  .tech-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+
+  /* LAYERS */
+  .layers { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin: 2.5rem 0; }
+  .layer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .layer-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .layer h4 { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .layer p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+
+  /* ER DIAGRAM */
+  .er-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    margin: 2rem 0;
+    overflow-x: auto;
+  }
+  .er-canvas {
+    display: grid;
+    grid-template-columns: auto 60px auto 60px auto;
+    grid-template-rows: auto 40px auto;
+    gap: 0;
+    align-items: center;
+    justify-items: center;
+    min-width: 700px;
+  }
+
+  /* ER TABLES */
+  .er-table {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    min-width: 170px;
+  }
+  .er-table-header {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+  .er-table-header.blue { background: rgba(79,142,247,0.15); color: var(--accent); border-bottom: 1px solid rgba(79,142,247,0.3); }
+  .er-table-header.green { background: rgba(16,185,129,0.15); color: var(--accent3); border-bottom: 1px solid rgba(16,185,129,0.3); }
+  .er-table-header.amber { background: rgba(245,158,11,0.15); color: var(--accent4); border-bottom: 1px solid rgba(245,158,11,0.3); }
+  .er-table-header.purple { background: rgba(124,58,237,0.15); color: #a78bfa; border-bottom: 1px solid rgba(124,58,237,0.25); }
+  .er-table-header.red { background: rgba(239,68,68,0.12); color: #f87171; border-bottom: 1px solid rgba(239,68,68,0.25); }
+  .er-row {
+    padding: 0.28rem 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--col);
+  }
+  .er-row:last-child { border-bottom: none; }
+  .er-row.pk { color: var(--pk); }
+  .er-row.fk { color: var(--fk); }
+  .er-type { color: var(--text-muted); font-size: 0.65rem; opacity: 0.7; }
+  .er-pk-marker { color: var(--pk); margin-right: 0.3rem; }
+  .er-fk-marker { color: var(--fk); margin-right: 0.3rem; }
+  .optional { opacity: 0.6; font-style: italic; }
+
+  /* Connectors */
+  .er-conn-h {
+    width: 60px; height: 2px;
+    background: var(--border);
+    position: relative;
+    align-self: center;
+  }
+  .er-conn-h::before, .er-conn-h::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .er-conn-h::before { left: 0; }
+  .er-conn-h::after { right: 0; }
+
+  .er-conn-v {
+    width: 2px;
+    background: var(--border);
+    position: relative;
+    align-self: stretch;
+    margin: 0 auto;
+  }
+  .er-conn-v::before, .er-conn-v::after {
+    content: '';
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+  .er-conn-v::before { top: 0; }
+  .er-conn-v::after { bottom: 0; }
+
+  /* ER layout positioning */
+  .pos-meetings { grid-column: 1; grid-row: 1; }
+  .pos-conn-m-mf { grid-column: 2; grid-row: 1; }
+  .pos-meeting-files { grid-column: 3; grid-row: 1; }
+  .pos-conn-mf-log { grid-column: 4; grid-row: 1; }
+  .pos-log { grid-column: 5; grid-row: 1; }
+
+  .pos-conn-m-mp-v { grid-column: 1; grid-row: 2; height: 40px; }
+  .pos-mp { grid-column: 1; grid-row: 3; }
+  .pos-conn-mp-p-h { grid-column: 2; grid-row: 3; }
+  .pos-participants { grid-column: 3; grid-row: 3; }
+
+  .pos-credentials { grid-column: 5; grid-row: 3; }
+
+  /* Legend */
+  .er-legend { display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .er-legend-item { display: flex; align-items: center; gap: 0.5rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; }
+  .er-legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* COMPLIANCE BOX */
+  .compliance {
+    border: 1px solid rgba(79,142,247,0.2);
+    background: rgba(79,142,247,0.04);
+    border-radius: 4px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .compliance h4 { font-size: 0.85rem; font-weight: 600; color: var(--accent); margin-bottom: 1rem; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .compliance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .compliance-item { }
+  .compliance-item .norm { font-weight: 600; color: var(--text); font-size: 0.875rem; }
+  .compliance-item .norm-desc { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* QUOTE */
+  .quote {
+    border-left: 2px solid var(--accent);
+    padding: 1.25rem 1.75rem;
+    margin: 2rem 0;
+    background: var(--surface);
+  }
+  .quote p { font-family: 'DM Serif Display', serif; font-size: 1.1rem; font-style: italic; color: var(--text); margin: 0; line-height: 1.6; }
+  .quote-attr { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-muted); margin-top: 0.75rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* PRINT */
+  @media print {
+    nav { display: none; }
+    body { background: white; color: #111; }
+    .hero { min-height: auto; padding: 2rem; }
+    .hero::before, .hero-grid { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .layers { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">FSL // MEDITRIAL SRL</span>
+  <ul class="nav-links">
+    <li><a href="#azienda">Azienda</a></li>
+    <li><a href="#progetto">Progetto</a></li>
+    <li><a href="#tecnica">Architettura</a></li>
+    <li><a href="#conclusioni">Conclusioni</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="padding-top:100px; max-width:100%; padding-left:2rem; padding-right:2rem;">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Relazione FSL · Esame di Stato</div>
+    <h1>Sviluppo Software presso <em>Meditrial Srl</em></h1>
+    <p class="hero-sub">Progettazione e sviluppo di un software di integrazione tra Zoom ed Egnyte per l'archiviazione automatizzata e certificata di registrazioni cliniche, in conformità alle normative GCP e FDA 21 CFR Part 11.</p>
+    <div class="hero-meta">
+      <span><span class="dot"></span>ITT di Terni</span>
+      <span><span class="dot" style="background:var(--accent)"></span>Meditrial Srl</span>
+      <span><span class="dot" style="background:var(--accent4)"></span>Tutor: Prof. Federico Cini</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- AZIENDA -->
+<section id="azienda">
+  <div class="section-label">01 · L'azienda ospitante</div>
+  <h2>Meditrial Srl: la ricerca clinica nell'era digitale</h2>
+  <p>
+    <strong>Meditrial</strong> opera nel settore altamente specializzato delle <em>Contract Research Organization</em> (CRO): un ambito in cui l'informatica non è un supporto, ma il pilastro legale e scientifico dell'intera catena del valore. L'azienda fornisce supporto alle industrie farmaceutiche, biotecnologiche e ai produttori di dispositivi medici (MedTech) attraverso tutte le fasi di sperimentazione clinica necessarie per ottenere le approvazioni normative internazionali.
+  </p>
+  <p>
+    La sede di <strong>Terni</strong> — dove ho svolto il periodo di Formazione Scuola Lavoro — non è una semplice filiale operativa, ma il vero <em>hub tecnologico</em> dell'azienda. È qui che vengono progettati e mantenuti i prodotti della <strong>Medtech Suite</strong>, tra cui i principali:
+  </p>
+  <div class="cards">
+    <div class="card blue">
+      <div class="card-num">01</div>
+      <h4>CatchTrial</h4>
+      <p>Piattaforma EDC (Electronic Data Capture) per la raccolta strutturata e sicura dei dati clinici dei pazienti durante le sperimentazioni.</p>
+    </div>
+    <div class="card purple">
+      <div class="card-num">02</div>
+      <h4>Fastrial</h4>
+      <p>Sistema per la creazione rapida e parametrica di database relazionali per studi clinici, con validazione automatica della struttura dati.</p>
+    </div>
+  </div>
+  <p>
+    La suite comprende ulteriori strumenti software interni dedicati alla gestione e al monitoraggio delle sperimentazioni cliniche, a conferma del forte orientamento <em>digital-first</em> che caratterizza Meditrial nel panorama internazionale delle CRO.</p>
+
+  <h3>Il quadro normativo</h3>
+  <p>
+    Sviluppare software in questo contesto significa operare sotto un regime di compliance estremamente rigido. Ogni operazione — dal salvataggio di un record all'upload di un file — può essere soggetta a ispezione da parte di enti regolatori internazionali. Le normative di riferimento sono:
+  </p>
+  <div class="compliance">
+    <h4>Framework normativo applicabile</h4>
+    <div class="compliance-grid">
+      <div class="compliance-item">
+        <div class="norm">FDA 21 CFR Part 11</div>
+        <div class="norm-desc">Normativa statunitense sull'integrità dei record elettronici e sulle firme digitali nei trial clinici.</div>
+      </div>
+      <div class="compliance-item">
+        <div class="norm">GCP · Good Clinical Practice</div>
+        <div class="norm-desc">Standard internazionale ICH che garantisce la qualità e l'integrità dei dati nelle sperimentazioni cliniche.</div>
+      </div>
+      <div class="compliance-item">
+        <div class="norm">GDPR / HIPAA</div>
+        <div class="norm-desc">Protezione dei dati personali e sanitari rispettivamente in ambito europeo e statunitense.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PROGETTO -->
+<section id="progetto">
+  <div class="section-label">02 · Il problema e la soluzione</div>
+  <h2>Dall'analisi all'automazione: il caso Zoom → Egnyte</h2>
+
+  <p>
+    In un contesto di ricerca clinica globale, le riunioni su <strong>Zoom</strong> tra ricercatori, medici investigatori e sponsor non sono semplici videochiamate: sono documenti con <em>valore legale</em>. Sessioni di formazione sui protocolli, discussioni su risultati preliminari, valutazioni di etica medica — tutto deve essere conservato con garanzie di immutabilità e tracciabilità certificate.
+  </p>
+
+  <h3>Il problema: il processo manuale</h3>
+  <p>
+    I server cloud di Zoom non soddisfano i requisiti di immutabilità e sicurezza imposti dalle normative GCP e FDA 21 CFR Part 11. Il processo di archiviazione in uso presentava criticità strutturali insostenibili per un'azienda del settore:
+  </p>
+  <div class="cards">
+    <div class="card amber">
+      <h4>⚠ Errore umano</h4>
+      <p>Il download manuale esponeva al rischio di file dimenticati, rinominati erroneamente o salvati in cartelle sbagliate.</p>
+    </div>
+    <div class="card amber">
+      <h4>⚠ Assenza di tracciabilità</h4>
+      <p>Nessun log automatico. In caso di audit ispettivo, era impossibile dimostrare <em>chi, come e quando</em> aveva archiviato un documento legale.</p>
+    </div>
+    <div class="card amber">
+      <h4>⚠ Spreco di risorse</h4>
+      <p>Il personale dedicava ore a operazioni a basso valore aggiunto (download → ricaricamento su Egnyte) invece di attività di ricerca.</p>
+    </div>
+  </div>
+
+  <h3>La soluzione: il software di integrazione</h3>
+  <p>
+    Mi è stato affidato il compito di progettare e sviluppare un software scritto in <strong>Python 3.12</strong> che, per la sua funzione specifica, può essere definito <strong>middleware</strong>: il termine non è usato nel senso infrastrutturale (come un message broker o un proxy di rete), ma nel senso funzionale — il programma non ha logica di business propria, il suo unico scopo è fare da <em>intermediario</em> tra due sistemi distinti (Zoom ed Egnyte), coordinando il trasferimento dei dati tra di essi. Il sistema automatizza completamente il ciclo di vita delle registrazioni, eliminando l'intervento umano e garantendo la tracciabilità certificata richiesta dalla normativa.
+  </p>
+
+  <div class="workflow">
+    <div class="wf-step">
+      <div class="wf-left">
+        <div class="wf-num">01</div>
+        <div class="wf-line"></div>
+      </div>
+      <div class="wf-body">
+        <h4>Polling e Intercettazione via OAuth2</h4>
+        <p>Il sistema interroga periodicamente le <strong>REST API di Zoom</strong> tramite autenticazione OAuth2 (Server-to-Server). Quando rileva una registrazione completata, ne estrae i metadati strutturati: UUID della riunione, topic, data, elenco dei partecipanti, tipologia del file e URL firmato per il download.</p>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-left">
+        <div class="wf-num">02</div>
+        <div class="wf-line"></div>
+      </div>
+      <div class="wf-body">
+        <h4>Download temporaneo e Transfer sicuro</h4>
+        <p>Il <em>Business Logic Layer</em> gestisce il download temporaneo dei file (video MP4, traccia audio, chat transcript) e ne avvia l'upload verso i server certificati di <strong>Egnyte</strong> tramite le loro API proprietarie, garantendo un canale sicuro end-to-end.</p>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-left">
+        <div class="wf-num">03</div>
+        <div class="wf-line"></div>
+      </div>
+      <div class="wf-body">
+        <h4>Persistenza e Logging certificato</h4>
+        <p>Ogni operazione — riuscita o fallita — viene registrata nel database relazionale tramite <strong>SQLAlchemy ORM</strong>. La tabella <code>log</code> sigilla ogni evento con uuid del file, tipo di operazione, descrizione estesa e timestamp, rendendo il sistema auditabile in caso di ispezioni FDA o GCP.</p>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-left">
+        <div class="wf-num">04</div>
+      </div>
+      <div class="wf-body">
+        <h4>Monitoraggio real-time via web UI</h4>
+        <p>Un'interfaccia web costruita con <strong>Flask</strong> e <strong>jQuery UI</strong> consente al personale di Meditrial di monitorare lo stato delle archiviazioni, visualizzare i log e verificare in tempo reale l'esito degli upload senza dover intervenire manualmente sul processo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- TECNICA -->
+<section id="tecnica">
+  <div class="section-label">03 · Architettura tecnica</div>
+  <h2>Stack tecnologico e modello dati</h2>
+
+  <h3>Stack tecnologico</h3>
+  <div class="tech-row">
+    <span class="badge blue">Python 3.12</span>
+    <span class="badge blue">REST API</span>
+    <span class="badge blue">OAuth2 (Server-to-Server)</span>
+    <span class="badge green">SQLAlchemy ORM</span>
+    <span class="badge purple">Flask</span>
+    <span class="badge purple">jQuery UI</span>
+    <span class="badge purple">AJAX</span>
+    <span class="badge green">Virtualenv</span>
+    <span class="badge amber">Zoom API</span>
+    <span class="badge amber">Egnyte API</span>
+  </div>
+
+  <h3>Architettura Multi-tier</h3>
+  <p>Il progetto adotta il pattern architetturale <em>Multi-tier</em> (separazione delle responsabilità), che garantisce manutenibilità, testabilità e scalabilità indipendente dei livelli:</p>
+  <div class="layers">
+    <div class="layer">
+      <div class="layer-icon">🗄</div>
+      <h4>Data Access Layer</h4>
+      <p>Gestione della persistenza tramite classi <code>Mapped</code> di SQLAlchemy. Ogni record è un'istanza Python; le query sono costruite tramite ORM, prevenendo SQL Injection per costruzione.</p>
+    </div>
+    <div class="layer" style="border-color: rgba(79,142,247,0.4);">
+      <div class="layer-icon">⚙️</div>
+      <h4>Business Logic Layer</h4>
+      <p>Cuore del sistema: gestione dei token OAuth2, orchestrazione del download, logica di retry, verifica dell'upload e registrazione degli eventi nel log di compliance.</p>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🖥</div>
+      <h4>Presentation Layer</h4>
+      <p>Interfaccia web costruita con Flask e jQuery UI. Le richieste di aggiornamento dell'interfaccia avvengono tramite <strong>AJAX</strong>, che permette di aggiornare dinamicamente lo stato degli upload e i log senza ricaricare la pagina.</p>
+    </div>
+  </div>
+
+  <h3>Pattern Application Factory e ambiente virtuale</h3>
+  <p>
+    Una delle scoperte più significative di questo progetto è stata l'adozione del pattern <strong>Application Factory</strong> per Flask. Invece di istanziare l'applicazione a livello globale, la factory incapsula la creazione dell'oggetto <code>app</code> all'interno di una funzione (<code>create_app()</code>), alla quale vengono passate le configurazioni come parametro. Questo approccio consente di creare istanze multiple con configurazioni diverse (sviluppo, test, produzione) senza modificare il codice sorgente, ed è il pattern raccomandato per applicazioni Flask di dimensioni non banali.
+  </p>
+  <p>
+    L'intero progetto gira all'interno di un <strong>ambiente virtuale Python</strong> (<code>virtualenv</code>). Questa scelta garantisce la <em>portabilità</em> dell'applicazione: tutte le dipendenze (Flask, SQLAlchemy, le librerie per le API di Zoom ed Egnyte) sono isolate dal sistema operativo host e versionate nel file <code>requirements.txt</code>. Chiunque debba eseguire il progetto su un nuovo server ottiene un ambiente identico con un singolo comando, eliminando il problema classico del "funziona solo sulla mia macchina".
+  </p>
+
+  <h3>Modello Logico-Relazionale</h3>
+  <p>
+    Lo schema è stato derivato direttamente dal codice ORM (<code>models.py</code>) tramite SQLAlchemy con Declarative Base. Le relazioni utilizzano <code>ForeignKeyConstraint</code> con policy <code>ondelete='RESTRICT'</code> per garantire l'integrità referenziale: nessun record padre può essere eliminato se esistono record figli collegati, coerentemente con i requisiti di immutabilità del log clinico.
+  </p>
+
+  <div class="er-container">
+    <div style="font-family:'DM Mono',monospace; font-size:0.7rem; color:var(--text-muted); margin-bottom:1.5rem; text-transform:uppercase; letter-spacing:0.1em;">Schema ER — derivato da models.py (SQLAlchemy ORM)</div>
+
+    <div class="er-canvas">
+
+      <!-- meetings -->
+      <div class="er-table pos-meetings">
+        <div class="er-table-header blue">meetings</div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK</span>uuid</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>account_id</span><span class="er-type">INTEGER</span></div>
+        <div class="er-row"><span>topic</span><span class="er-type">VARCHAR(255)</span></div>
+        <div class="er-row"><span>meetings_date</span><span class="er-type">DATETIME</span></div>
+      </div>
+
+      <!-- conn meetings → meeting_files -->
+      <div class="pos-conn-m-mf" style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:60px; height:100%;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--accent); text-align:center; line-height:1.3; margin-bottom:4px;">1</div>
+        <div style="width:100%; height:1px; background:var(--border); position:relative;">
+          <div style="position:absolute; right:-3px; top:-3px; width:7px; height:7px; border-top:1px solid var(--accent); border-right:1px solid var(--accent); transform:rotate(45deg);"></div>
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--accent); text-align:center; line-height:1.3; margin-top:4px;">N</div>
+      </div>
+
+      <!-- meeting_files -->
+      <div class="er-table pos-meeting-files">
+        <div class="er-table-header green">meeting_files</div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK</span>uuid</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row fk"><span><span class="er-fk-marker">FK</span>meeting_uuid</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>recording_type</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>file_extension</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>download_url</span><span class="er-type">LONGTEXT</span></div>
+        <div class="er-row optional"><span>upload_date</span><span class="er-type">DATETIME?</span></div>
+        <div class="er-row optional"><span>upload_result</span><span class="er-type">TINYINT?</span></div>
+      </div>
+
+      <!-- conn meeting_files → log -->
+      <div class="pos-conn-mf-log" style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:60px; height:100%;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--accent3); text-align:center; line-height:1.3; margin-bottom:4px;">1</div>
+        <div style="width:100%; height:1px; background:var(--border); position:relative;">
+          <div style="position:absolute; right:-3px; top:-3px; width:7px; height:7px; border-top:1px solid var(--accent3); border-right:1px solid var(--accent3); transform:rotate(45deg);"></div>
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--accent3); text-align:center; line-height:1.3; margin-top:4px;">N</div>
+      </div>
+
+      <!-- log -->
+      <div class="er-table pos-log">
+        <div class="er-table-header amber">log</div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK</span>id</span><span class="er-type">INTEGER</span></div>
+        <div class="er-row fk"><span><span class="er-fk-marker">FK</span>file_uuid</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>operation</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>description</span><span class="er-type">LONGTEXT</span></div>
+        <div class="er-row"><span>date</span><span class="er-type">DATETIME</span></div>
+      </div>
+
+      <!-- conn meetings → meetings_participants (vertical) -->
+      <div class="pos-conn-m-mp-v" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:40px; width:100%;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:#a78bfa; text-align:center; line-height:1; margin-bottom:2px;">N</div>
+        <div style="width:1px; flex:1; background:var(--border);"></div>
+      </div>
+
+      <!-- meetings_participants (junction table) -->
+      <div class="er-table pos-mp" style="min-width:160px;">
+        <div class="er-table-header purple">meetings_participants</div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK,FK</span>meeting_uuid</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK,FK</span>user_id</span><span class="er-type">VARCHAR(50)</span></div>
+      </div>
+
+      <!-- conn meetings_participants → participants -->
+      <div class="pos-conn-mp-p-h" style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:60px; height:100%;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:#a78bfa; text-align:center; line-height:1.3; margin-bottom:4px;">N</div>
+        <div style="width:100%; height:1px; background:var(--border); position:relative;">
+          <div style="position:absolute; right:-3px; top:-3px; width:7px; height:7px; border-top:1px solid #a78bfa; border-right:1px solid #a78bfa; transform:rotate(45deg);"></div>
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:#a78bfa; text-align:center; line-height:1.3; margin-top:4px;">1</div>
+      </div>
+
+      <!-- participants -->
+      <div class="er-table pos-participants" style="min-width:160px;">
+        <div class="er-table-header purple">participants</div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK</span>user_id</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>name</span><span class="er-type">VARCHAR(50)</span></div>
+      </div>
+
+      <!-- credentials (standalone) -->
+      <div class="er-table pos-credentials" style="min-width:160px;">
+        <div class="er-table-header red">credentials</div>
+        <div class="er-row pk"><span><span class="er-pk-marker">PK</span>id</span><span class="er-type">INTEGER</span></div>
+        <div class="er-row"><span>service</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>client_id</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row"><span>client_secret</span><span class="er-type">VARCHAR(50)</span></div>
+        <div class="er-row optional"><span>account_id</span><span class="er-type">VARCHAR(50)?</span></div>
+        <div class="er-row optional"><span>username</span><span class="er-type">VARCHAR(50)?</span></div>
+        <div class="er-row optional"><span>password</span><span class="er-type">VARCHAR(50)?</span></div>
+      </div>
+
+    </div><!-- /er-canvas -->
+
+    <div class="er-legend">
+      <div class="er-legend-item"><div class="er-legend-dot" style="background:var(--pk)"></div><span style="color:var(--pk)">PK</span> Primary Key</div>
+      <div class="er-legend-item"><div class="er-legend-dot" style="background:var(--fk)"></div><span style="color:var(--fk)">FK</span> Foreign Key (RESTRICT)</div>
+      <div class="er-legend-item"><div class="er-legend-dot" style="background:var(--text-muted); opacity:0.5;"></div><span style="color:var(--text-muted); font-style:italic;">campo?</span> Nullable (Optional)</div>
+      <div class="er-legend-item"><div class="er-legend-dot" style="background:#a78bfa;"></div>Relazione M:N (junction table)</div>
+    </div>
+  </div>
+
+  <h3>Analisi delle relazioni e scelte progettuali</h3>
+  <p>
+    <strong>meetings → meeting_files (1:N):</strong> una riunione può produrre più file (video MP4, audio M4A, chat, trascrizioni). La foreign key <code>meeting_uuid</code> con <code>ondelete=RESTRICT</code> impedisce la cancellazione di un meeting se esistono file associati, garantendo l'integrità del dato clinico.
+  </p>
+  <p>
+    <strong>meeting_files → log (1:N):</strong> ogni file può avere più voci di log (tentativi multipli, operazioni di verifica, eventi di errore). La colonna <code>description</code> (LONGTEXT) consente di registrare stacktrace completi in caso di fallimento, essenziali per il debugging in audit.
+  </p>
+  <p>
+    <strong>meetings ↔ participants (M:N) tramite meetings_participants:</strong> un partecipante può comparire in più riunioni e una riunione ha più partecipanti. La tabella di giunzione ha chiave primaria composta <code>(meeting_uuid, user_id)</code>, entrambe FK con RESTRICT. L'indice su <code>user_id</code> ottimizza le query per partecipante.
+  </p>
+  <p>
+    <strong>credentials (entità indipendente):</strong> la tabella non ha relazioni dirette con le altre — gestisce in modo centralizzato e separato i token OAuth2 per Zoom e le chiavi API per Egnyte. I campi <code>account_id</code>, <code>username</code> e <code>password</code> sono nullable per supportare diversi schemi di autenticazione (OAuth2 vs Basic Auth) con un unico schema flessibile.
+  </p>
+</section>
+
+<hr class="divider">
+
+<!-- CONCLUSIONI -->
+<section id="conclusioni">
+  <div class="section-label">04 · Crescita professionale</div>
+  <h2>Dallo stage all'ingegneria del software reale</h2>
+
+  <p>
+    L'esperienza di Formazione Scuola Lavoro presso Meditrial ha rappresentato uno spartiacque netto tra la programmazione didattica e l'ingegneria del software in produzione. Lavorare su un sistema che tratta dati clinici impone un cambio di mentalità radicale: il codice non deve solo <em>funzionare</em>, ma essere scalabile, sicuro, tracciabile e conforme a standard normativi internazionali.
+  </p>
+
+  <h3>Metodologia di lavoro ibrida</h3>
+  <p>Ho operato sotto una doppia supervisione che riflette perfettamente le dinamiche dello sviluppo software moderno:</p>
+  <div class="cards">
+    <div class="card blue">
+      <h4>Supervisione strategica — Andrea Letizia (CTO)</h4>
+      <p>Guida architetturale in sede: definizione dei requisiti di sistema, scelte tecnologiche, revisione del design del database e della conformità normativa del progetto.</p>
+    </div>
+    <div class="card green">
+      <h4>Supporto tecnico remoto — Marco Domiziani (Dev)</h4>
+      <p>Collaborazione quotidiana in modalità Agile via Google Meet: sessioni di pair debugging, code review, troubleshooting delle API e allineamento sullo stato di avanzamento.</p>
+    </div>
+  </div>
+
+  <h3>Competenze acquisite</h3>
+  <div class="cards">
+    <div class="card blue">
+      <h4>Integrazione di sistemi via REST API</h4>
+      <p>Progettazione e implementazione di flussi OAuth2, gestione del ciclo di vita dei token, gestione degli errori HTTP e retry policy su API di terze parti.</p>
+    </div>
+    <div class="card purple">
+      <h4>Database design orientato alla compliance</h4>
+      <p>Modellazione relazionale con vincoli di integrità referenziale stringenti (RESTRICT), pattern di logging immutabile e gestione delle relazioni M:N tramite ORM.</p>
+    </div>
+    <div class="card green">
+      <h4>Architettura software Multi-tier</h4>
+      <p>Separazione rigorosa tra Data Access Layer, Business Logic Layer e Presentation Layer, con adozione del pattern Application Factory per Flask.</p>
+    </div>
+    <div class="card purple">
+      <h4>Frontend asincrono con AJAX</h4>
+      <p>Implementazione di chiamate asincrone con jQuery per aggiornare lo stato dell'interfaccia in tempo reale senza ricaricare la pagina, rendendo il monitoraggio fluido e reattivo.</p>
+    </div>
+    <div class="card green">
+      <h4>Portabilità con ambiente virtuale</h4>
+      <p>Gestione delle dipendenze tramite <code>virtualenv</code> e <code>requirements.txt</code>, garantendo la riproducibilità dell'ambiente su qualsiasi server di destinazione.</p>
+    </div>
+    <div class="card amber">
+      <h4>Lavoro Agile in ambiente professionale</h4>
+      <p>Collaborazione remota strutturata, comunicazione tecnica efficace, debugging collaborativo e gestione della produttività in un team distribuito.</p>
+    </div>
+  </div>
+
+  <h3>Ringraziamenti</h3>
+  <p>
+    Ringrazio <strong>Meditrial Srl</strong> per l'opportunità formativa eccezionale — in particolare <strong>Andrea Letizia</strong> per la visione architetturale condivisa e <strong>Marco Domiziani</strong> per la disponibilità quotidiana nel supporto tecnico. Un ringraziamento al <strong>Prof. Federico Cini</strong> per aver facilitato e supervisionato questo percorso, costruendo un ponte concreto tra l'istruzione tecnica e una realtà industriale d'eccellenza nel territorio ternano.
+  </p>
+</section>
+
+<footer>
+  <div>Relazione FSL · Meditrial Srl · ITT Terni · Candidato Esame di Stato</div>
+  <div style="margin-top:0.5rem; opacity:0.5;">Tutor aziendale: Andrea Letizia (CTO) · Marco Domiziani (Dev) · Tutor scolastico: Prof. Federico Cini</div>
+</footer>
+
+</body>
+</html>
